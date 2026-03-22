@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>资产看板</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+<body>
+
+<h2>资产统计看板</h2>
+
+<div id="summary"></div>
+
+<div id="category" style="width: 600px; height: 400px;"></div>
+<div id="trend" style="width: 600px; height: 400px;"></div>
+
+<script>
+// ===== 1. 总数 =====
+fetch('http://localhost:3000/stats/summary')
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('summary').innerHTML =
+      `<h3>总资产: ${data.data.total}</h3>
+       <h3>总价值: ${data.data.total_value}</h3>`;
+  });
+
+// ===== 2. 分类饼图 =====
+fetch('http://localhost:3000/stats/category')
+  .then(res => res.json())
+  .then(data => {
+    const chart = echarts.init(document.getElementById('category'));
+
+    const option = {
+      title: { text: '资产类别分布' },
+      tooltip: {},
+      series: [{
+        type: 'pie',
+        data: data.data.map(item => ({
+          name: item.category,
+          value: item.count
+        }))
+      }]
+    };
+
+    chart.setOption(option);
+  });
+
+// ===== 3. 趋势折线图 =====
+fetch('http://localhost:3000/stats/trend')
+  .then(res => res.json())
+  .then(data => {
+    const chart = echarts.init(document.getElementById('trend'));
+
+    const months = data.data.map(i => i.month);
+    const counts = data.data.map(i => i.count);
+
+    const option = {
+      title: { text: '资产趋势' },
+      xAxis: { type: 'category', data: months },
+      yAxis: { type: 'value' },
+      series: [{
+        data: counts,
+        type: 'line'
+      }]
+    };
+
+    chart.setOption(option);
+  });
+</script>
+
+</body>
+</html>
